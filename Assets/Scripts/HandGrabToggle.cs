@@ -102,9 +102,62 @@ public class HandGrabToggle : MonoBehaviour
         if (GetGrabbedObject() != null)
         {
             InvokeGrabEnd();
+            // GrabEnd desactiva/activa volumenes y limpia candidatos; si la mano sigue
+            // dentro del collider, OnTriggerEnter no se dispara de nuevo. Refrescamos.
+            RefreshGrabCandidates();
         }
         latched = false;
         if (logStateChanges) Debug.Log($"[HandGrabToggle] Release ({reason}) on {name}", this);
+    }
+
+    private void RefreshGrabCandidates()
+    {
+        if (grabber == null) return;
+        var t = typeof(OVRGrabber);
+        var volsField = t.GetField("m_grabVolumes", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var candField = t.GetField("m_grabCandidates", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        if (volsField == null || candField == null) return;
+
+        var vols = volsField.GetValue(grabber) as Collider[];
+        var cands = candField.GetValue(grabber) as System.Collections.Generic.Dictionary<OVRGrabbable, int>;
+        if (vols == null || cands == null) return;
+
+        for (int i = 0; i < vols.Length; i++)
+        {
+            Collider v = vols[i];
+            if (v == null || !v.enabled || !v.gameObject.activeInHierarchy) continue;
+
+            Collider[] hits = null;
+            SphereCollider sc = v as SphereCollider;
+            if (sc != null)
+            {
+                Vector3 center = v.transform.TransformPoint(sc.center);
+                float scale = Mathf.Max(Mathf.Abs(v.transform.lossyScale.x), Mathf.Max(Mathf.Abs(v.transform.lossyScale.y), Mathf.Abs(v.transform.lossyScale.z)));
+                hits = Physics.OverlapSphere(center, sc.radius * scale, ~0, QueryTriggerInteraction.Collide);
+            }
+            else
+            {
+                BoxCollider bc = v as BoxCollider;
+                if (bc != null)
+                {
+                    Vector3 center = v.transform.TransformPoint(bc.center);
+                    Vector3 half = Vector3.Scale(bc.size * 0.5f, v.transform.lossyScale);
+                    hits = Physics.OverlapBox(center, half, v.transform.rotation, ~0, QueryTriggerInteraction.Collide);
+                }
+            }
+
+            if (hits == null) continue;
+            for (int h = 0; h < hits.Length; h++)
+            {
+                Collider hit = hits[h];
+                if (hit == null) continue;
+                OVRGrabbable g = hit.GetComponent<OVRGrabbable>() ?? hit.GetComponentInParent<OVRGrabbable>();
+                if (g == null) continue;
+                int refCount = 0;
+                cands.TryGetValue(g, out refCount);
+                cands[g] = refCount + 1;
+            }
+        }
     }
 
     private void ApplyMode()

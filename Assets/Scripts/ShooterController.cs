@@ -134,6 +134,21 @@ public class ShooterController : MonoBehaviour
             return;
         }
 
+        // Evita que la bala colisione inmediatamente con la propia pistola/mano.
+        Collider projectileCollider = projectile.GetComponent<Collider>();
+        if (projectileCollider != null)
+        {
+            Collider[] ownColliders = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < ownColliders.Length; i++)
+            {
+                Collider own = ownColliders[i];
+                if (own != null && own.enabled)
+                {
+                    Physics.IgnoreCollision(projectileCollider, own, true);
+                }
+            }
+        }
+
         // Si el prefab estaba desactivado en escena (plantilla), lo activamos al disparar.
         if (!projectile.activeSelf)
         {
