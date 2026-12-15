@@ -1,5 +1,7 @@
 {
   "dependencies": {
+    "com.meta.xr.sdk.core": "210.0.0",
+    "com.meta.xr.sdk.interaction.ovr": "210.0.0",
     "com.unity.ai.navigation": "2.0.14",
     "com.unity.collab-proxy": "2.13.6",
     "com.unity.ide.rider": "3.0.38",
@@ -8,9 +10,15 @@
     "com.unity.pipeline": "1.1.0",
     "com.unity.render-pipelines.universal": "17.6.0",
     "com.unity.test-framework": "1.8.0",
+    "com.unity.textmeshpro": "3.2.0",
     "com.unity.timeline": "6.6.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.visualscripting": "1.9.12",
+    "com.unity.xr.hands": "1.10.0",
+    "com.unity.xr.interaction.toolkit": "3.7.0",
+    "com.unity.xr.management": "4.7.0",
+    "com.unity.xr.mock-hmd": "1.5.0-exp.3",
+    "com.unity.xr.openxr": "1.18.1",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",
