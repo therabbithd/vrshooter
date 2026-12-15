@@ -31,6 +31,8 @@ TagManager:
   - SamplesInfoPanel
   - QDSUIToggleCheckboxRadio
   - QDSUIToggleThumbnail
+  - Enemy
+  - Bullet
   layers:
   - Default
   - TransparentFX

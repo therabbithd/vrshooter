@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class TargetHealth : MonoBehaviour
 {
@@ -9,11 +9,30 @@ public class TargetHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        // Delegar al componente Enemy si existe (flujo nuevo, más completo).
+        Enemy enemy = GetComponent<Enemy>();
+        if (enemy != null)
+        {
+            enemy.TakeDamage(amount);
+            return;
+        }
+
         health -= amount;
         if (health <= 0)
         {
             Die();
         }
+    }
+
+    // Compatibilidad con SendMessage("ApplyDamage")
+    public void ApplyDamage(int amount)
+    {
+        TakeDamage(amount);
     }
 
     void Die()
